@@ -52,7 +52,7 @@ func Parse(str string) (*Selector, error) {
 	if idx := strings.IndexRune(str, '='); idx != -1 {
 		val, err := ParseExpr(str[idx+1:])
 		if err != nil {
-			return nil, errors.New("invalid expression")
+			return nil, err
 		}
 		re, err = regexp.Compile(val)
 		if err != nil {

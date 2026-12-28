@@ -1,6 +1,9 @@
 package selector
 
 import (
+	"errors"
+	"net"
+	"strings"
 	"testing"
 
 	"github.com/valyala/fasthttp"
@@ -51,5 +54,15 @@ func TestGETAttrMatch(t *testing.T) {
 	ctx.Request.SetRequestURI("http://127.0.0.1/?x=a")
 	if _, found := s.Match(ctx); found == true {
 		t.Error("Found non existent attribute")
+	}
+}
+
+func TestParseLookupError(t *testing.T) {
+	// A DNS label longer than 63 bytes is invalid.
+	host := strings.Repeat("a", 64) + ".invalid."
+	_, err := Parse("IP=nslookup(" + host + ")")
+	var dnsErr *net.DNSError
+	if !errors.As(err, &dnsErr) || dnsErr.Name != host {
+		t.Fatalf("expected a DNS error for %q, got %v", host, err)
 	}
 }
